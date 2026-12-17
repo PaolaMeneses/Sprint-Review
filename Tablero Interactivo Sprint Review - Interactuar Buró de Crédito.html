@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sprint Review | Interactuar Buró de Crédito</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-board: #f8fafc;
+      --dot-color: #cbd5e1;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-board);
+      background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+      background-size: 22px 22px;
+      color: #0f172a;
+    }
+    .postit {
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .postit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px -6px rgba(15, 23, 42, 0.12);
+    }
+    .postit-green {
+      background-color: #dcfce7;
+      border-left: 4px solid #16a34a;
+    }
+    .postit-yellow {
+      background-color: #fef9c3;
+      border-left: 4px solid #ca8a04;
+    }
+    .postit-red {
+      background-color: #fee2e2;
+      border-left: 4px solid #dc2626;
+    }
+    .postit-blue {
+      background-color: #dbeafe;
+      border-left: 4px solid #2563eb;
+    }
+    .postit-neutral {
+      background-color: #ffffff;
+      border-left: 4px solid #64748b;
+    }
+    .section-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.08);
+    }
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+    }
+    .timer-finished {
+      animation: pulseBorder 1.1s infinite;
+      border-color: #ef4444 !important;
+      background-color: #fef2f2 !important;
+      color: #b91c1c !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased pb-16">
+
+  <!-- Barra superior sticky de facilitación -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Identidad del proyecto -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-500 text-white flex items-center justify-center font-extrabold text-lg shadow-sm shrink-0">
+          SR
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">
+            Sprint Review · Interactuar Buró de Crédito
+          </h1>
+          <p class="text-xs text-slate-500 truncate">
+            Plan de Trabajo Unificado (Arquitectura y Desarrollo) · Sesión Colaborativa
+          </p>
+        </div>
+      </div>
+
+      <!-- Temporizador de facilitación -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div id="timerBox" class="flex items-center gap-2 bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 transition-all">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide hidden sm:inline">Timer</span>
+          <span id="timerDisplay" class="font-mono font-bold text-base sm:text-lg text-slate-900 min-w-[54px] text-center">03:00</span>
+          <div class="flex items-center gap-1">
+            <button onclick="setTimer(180)" class="px-2 py-1 text-xs font-semibold rounded-lg bg-white hover:bg-indigo-50 text-slate-700 border border-slate-200 transition" title="3 min (Silent Brainstorming)">3m</button>
+            <button onclick="setTimer(300)" class="px-2 py-1 text-xs font-semibold rounded-lg bg-white hover:bg-indigo-50 text-slate-700 border border-slate-200 transition" title="5 minutos">5m</button>
+            <button onclick="setTimer(600)" class="px-2 py-1 text-xs font-semibold rounded-lg bg-white hover:bg-indigo-50 text-slate-700 border border-slate-200 transition" title="10 minutos">10m</button>
+          </div>
+          <button id="timerToggleBtn" onclick="toggleTimer()" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition">
+            Iniciar
+          </button>
+          <button onclick="resetTimer()" class="px-2 py-1 text-xs font-semibold rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 transition" title="Reiniciar timer">
+            ↺
+          </button>
+        </div>
+
+        <!-- Acciones rápidas de sesión -->
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button onclick="openExportModal()" class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+            Exportar resumen
+          </button>
+          <button onclick="exportJSON()" class="px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 transition" title="Descargar respaldo JSON">
+            JSON ↓
+          </button>
+          <label class="px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 transition cursor-pointer" title="Importar sesión desde archivo JSON">
+            JSON ↑
+            <input type="file" accept=".json" class="hidden" onchange="importJSON(event)" />
+          </label>
+          <button onclick="confirmClearBoard()" class="px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 transition" title="Limpiar tablero">
+            Limpiar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de filtros rápidos -->
+    <div class="border-t border-slate-100 bg-slate-50/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="font-semibold text-slate-500 mr-1">Filtrar color:</span>
+          <button data-color-filter="all" onclick="setColorFilter('all')" class="filter-color-btn px-2.5 py-1 rounded-full font-semibold bg-slate-900 text-white transition">Todos</button>
+          <button data-color-filter="green" onclick="setColorFilter('green')" class="filter-color-btn px-2.5 py-1 rounded-full font-semibold bg-green-100 text-green-800 hover:bg-green-200 transition">● Valor</button>
+          <button data-color-filter="yellow" onclick="setColorFilter('yellow')" class="filter-color-btn px-2.5 py-1 rounded-full font-semibold bg-yellow-100 text-yellow-800 hover:bg-yellow-200 transition">● Duda/Ajuste</button>
+          <button data-color-filter="red" onclick="setColorFilter('red')" class="filter-color-btn px-2.5 py-1 rounded-full font-semibold bg-red-100 text-red-800 hover:bg-red-200 transition">● Riesgo/Bloqueo</button>
+          <button data-color-filter="blue" onclick="setColorFilter('blue')" class="filter-color-btn px-2.5 py-1 rounded-full font-semibold bg-blue-100 text-blue-800 hover:bg-blue-200 transition">● Nueva idea</button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="font-semibold text-slate-500 mr-1">Rol:</span>
+          <button data-role-filter="all" onclick="setRoleFilter('all')" class="filter-role-btn px-2.5 py-1 rounded-full font-semibold bg-indigo-600 text-white transition">Todos</button>
+          <button data-role-filter="Cliente / Stakeholder" onclick="setRoleFilter('Cliente / Stakeholder')" class="filter-role-btn px-2.5 py-1 rounded-full font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">Cliente</button>
+          <button data-role-filter="Equipo Dev" onclick="setRoleFilter('Equipo Dev')" class="filter-role-btn px-2.5 py-1 rounded-full font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">Equipo Dev</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Aviso de persistencia local (GitHub Pages) -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 mt-4">
+    <div class="bg-indigo-50 border border-indigo-100 text-indigo-900 rounded-2xl px-4 py-2.5 text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <span>
+        <strong>💡 Modo colaborativo GitHub Pages:</strong> Tus cambios se guardan automáticamente en este navegador. Al finalizar la sesión, usa <strong>Exportar resumen</strong> o <strong>JSON ↓</strong> para compartir los resultados con todo el equipo.
+      </span>
+      <span id="lastSavedLabel" class="text-xs font-medium text-indigo-600 shrink-0">Guardado localmente</span>
+    </div>
+  </div>
+
+  <!-- Contenedor principal de las 4 zonas -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 mt-6 space-y-8">
+
+    <!-- ZONA 1: CONTEXTO, ICEBREAKER Y META DEL SPRINT -->
+    <section id="zona1" class="section-card rounded-3xl p-5 sm:p-7">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700 uppercase tracking-wider">Zona 1</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Contexto y Meta del Sprint</h2>
+        </div>
+        <!-- Semáforo interactivo de cumplimiento -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-2 flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-semibold text-slate-500 px-2">Meta del sprint:</span>
+          <button id="status-cumplida" onclick="setGoalStatus('cumplida')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition">
+            🟢 Cumplida
+          </button>
+          <button id="status-parcial" onclick="setGoalStatus('parcial')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition">
+            🟡 Parcial
+          </button>
+          <button id="status-no-cumplida" onclick="setGoalStatus('no-cumplida')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition">
+            🔴 No cumplida
+          </button>
+        </div>
+      </div>
+
+      <!-- Sprint Goal -->
+      <div class="bg-gradient-to-r from-indigo-600 to-blue-600 text-white rounded-2xl p-5 mb-6 shadow-md">
+        <p class="text-xs uppercase tracking-widest font-bold text-indigo-100 mb-1">Sprint Goal</p>
+        <p id="sprintGoalText" class="text-base sm:text-lg font-semibold leading-relaxed">
+          Validar e inspeccionar la integración y entregables del Buró de Crédito (arquitectura, servicios/API, flujo de datos y pruebas) según el Plan de Trabajo Unificado.
+        </p>
+      </div>
+
+      <!-- Icebreaker rápido -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">Icebreaker rápido (2 min): ¿Cómo llegas hoy?</h3>
+            <p class="text-xs text-slate-500">Deja una tarjeta corta con tu nombre y nivel de energía del 1 al 5 para romper el hielo.</p>
+          </div>
+          <span id="icebreakerCount" class="text-xs font-bold bg-white border border-slate-200 px-2.5 py-1 rounded-full text-slate-600 self-start sm:self-auto">0 participantes</span>
+        </div>
+
+        <form onsubmit="addIcebreaker(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2 mb-4">
+          <input id="iceName" type="text" required placeholder="Tu nombre..." class="sm:col-span-4 px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="iceComment" type="text" placeholder="Una palabra de cómo llegas hoy (opcional)" class="sm:col-span-4 px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <select id="iceEnergy" class="sm:col-span-2 px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="5">⚡ 5 - Full</option>
+            <option value="4" selected>😊 4 - Bien</option>
+            <option value="3">🙂 3 - Normal</option>
+            <option value="2">😴 2 - Bajo</option>
+            <option value="1">🔋 1 - Agotado</option>
+          </select>
+          <button type="submit" class="sm:col-span-2 px-4 py-2 text-sm font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition">
+            Participar
+          </button>
+        </form>
+
+        <div id="icebreakerList" class="flex flex-wrap gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ZONA 2: INSPECCIÓN DEL INCREMENTO -->
+    <section id="zona2" class="section-card rounded-3xl p-5 sm:p-7">
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-5">
+        <div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 uppercase tracking-wider">Zona 2</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Inspección del Incremento (Post-its interactivos)</h2>
+          <p class="text-sm text-slate-600 mt-1">Revisa cada entregable del Plan de Trabajo Unificado y agrega notas adhesivas usando el código de colores.</p>
+        </div>
+        <button onclick="openDeliverableModal()" class="px-4 py-2 text-sm font-bold rounded-xl bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition self-start sm:self-auto">
+          + Nuevo entregable
+        </button>
+      </div>
+
+      <!-- Leyenda rápida de colores -->
+      <div class="flex flex-wrap gap-2 mb-6 text-xs font-semibold">
+        <span class="px-3 py-1.5 rounded-xl bg-green-100 text-green-900 border border-green-200">🟢 Verde: Me gusta / Valor</span>
+        <span class="px-3 py-1.5 rounded-xl bg-yellow-100 text-yellow-900 border border-yellow-200">🟡 Amarillo: Duda / Ajuste menor</span>
+        <span class="px-3 py-1.5 rounded-xl bg-red-100 text-red-900 border border-red-200">🔴 Rojo: Riesgo / Bloqueo / Falta</span>
+        <span class="px-3 py-1.5 rounded-xl bg-blue-100 text-blue-900 border border-blue-200">🔵 Azul: Nueva idea / Oportunidad</span>
+      </div>
+
+      <div id="deliverablesGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
+    </section>
+
+    <!-- ZONA 3: LAS PREGUNTAS CLAVE DE SCRUM -->
+    <section id="zona3" class="section-card rounded-3xl p-5 sm:p-7">
+      <div class="mb-6">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 uppercase tracking-wider">Zona 3</span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Las preguntas clave de Scrum</h2>
+        <p class="text-sm text-slate-600 mt-1">Espacio de debate abierto para recoger feedback estratégico del negocio y aprendizajes del equipo técnico.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Columna Cliente / Stakeholders -->
+        <div class="bg-blue-50/60 border border-blue-100 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center gap-2 mb-4">
+            <span class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-sm">C</span>
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">Para el Cliente / Stakeholders</h3>
+              <p class="text-xs text-slate-500">Enfoque en valor, usuarios y prioridades de negocio</p>
+            </div>
+          </div>
+          <div id="questionsClient" class="space-y-4"></div>
+        </div>
+
+        <!-- Columna Equipo Dev / Producto -->
+        <div class="bg-indigo-50/60 border border-indigo-100 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center gap-2 mb-4">
+            <span class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-sm">D</span>
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">Para el Equipo Dev / Producto</h3>
+              <p class="text-xs text-slate-500">Enfoque en ejecución técnica, automatización y mejora</p>
+            </div>
+          </div>
+          <div id="questionsDev" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ZONA 4: PRÓXIMOS PASOS, DOT VOTING Y PARKING LOT -->
+    <section id="zona4" class="section-card rounded-3xl p-5 sm:p-7">
+      <div class="mb-6">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-700 uppercase tracking-wider">Zona 4</span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Próximos pasos, Votación (Dot Voting) y Parking Lot</h2>
+        <p class="text-sm text-slate-600 mt-1">Prioriza las ideas clave con votación rápida (máximo sugerido: <strong>3 votos por persona</strong>) y estaciona temas para sesiones aparte.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Dot Voting -->
+        <div class="lg:col-span-7 bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">🎯 Votación de ideas y prioridades (Dot Voting)</h3>
+              <p class="text-xs text-slate-500">Tus votos usados en este dispositivo: <strong id="myVotesUsed" class="text-indigo-600">0</strong> / 3 sugeridos</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="pullIdeasFromZone2()" class="px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 text-white transition" title="Traer post-its Azules y Amarillos de la Zona 2">
+                + Traer post-its Azules/Amarillos
+              </button>
+              <button onclick="resetVotes()" class="px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition">
+                Reiniciar votos
+              </button>
+            </div>
+          </div>
+
+          <form onsubmit="addVotingItem(event)" class="flex flex-col sm:flex-row gap-2 mb-4">
+            <input id="voteItemText" type="text" required placeholder="Agregar nueva idea o mejora para priorizar..." class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="submit" class="px-4 py-2 text-sm font-bold rounded-xl bg-slate-900 hover:bg-slate-800 text-white transition shrink-0">
+              Agregar ítem
+            </button>
+          </form>
+
+          <div id="votingList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Parking Lot -->
+        <div class="lg:col-span-5 bg-amber-50/50 border border-amber-200 rounded-2xl p-4 sm:p-5">
+          <div class="mb-4">
+            <h3 class="text-base font-bold text-slate-900">🅿️ Parking Lot (Estacionamiento)</h3>
+            <p class="text-xs text-slate-500">Temas importantes que no pertenecen al alcance actual o requieren una reunión aparte.</p>
+          </div>
+
+          <form onsubmit="addParkingItem(event)" class="space-y-2 mb-4">
+            <input id="parkingText" type="text" required placeholder="Tema o pregunta para estacionar..." class="w-full px-3 py-2 text-sm rounded-xl border border-amber-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <div class="flex gap-2">
+              <input id="parkingOwner" type="text" placeholder="Responsable / Sugerido por" class="flex-1 px-3 py-2 text-xs rounded-xl border border-amber-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              <button type="submit" class="px-4 py-2 text-xs font-bold rounded-xl bg-amber-600 hover:bg-amber-700 text-white transition shrink-0">
+                Estacionar
+              </button>
+            </div>
+          </form>
+
+          <div id="parkingList" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal: Nuevo Entregable -->
+  <div id="deliverableModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <h3 class="text-lg font-extrabold text-slate-900 mb-1">Agregar nuevo entregable</h3>
+      <p class="text-xs text-slate-500 mb-4">Se agregará como una nueva tarjeta de inspección en la Zona 2.</p>
+      <form onsubmit="createDeliverable(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Título del entregable</label>
+          <input id="newDelivTitle" type="text" required placeholder="Ej: Endpoint de consulta histórica..." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Descripción breve</label>
+          <textarea id="newDelivDesc" rows="2" placeholder="¿Qué se va a inspeccionar?" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeDeliverableModal()" class="px-4 py-2 text-sm font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700">Cancelar</button>
+          <button type="submit" class="px-4 py-2 text-sm font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white">Crear tarjeta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Exportar Resumen -->
+  <div id="exportModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 flex flex-col max-h-[85vh]">
+      <div class="flex items-start justify-between gap-2 mb-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Resumen de la Sprint Review</h3>
+          <p class="text-xs text-slate-500">Copia este resumen en Markdown o descárgalo para enviarlo por correo, Teams o Slack.</p>
+        </div>
+        <button onclick="closeExportModal()" class="text-slate-400 hover:text-slate-700 font-bold text-xl leading-none">&times;</button>
+      </div>
+      <textarea id="exportMarkdownText" readonly class="flex-1 min-h-[260px] w-full p-3 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl focus:outline-none"></textarea>
+      <div class="flex flex-wrap justify-end gap-2 mt-4">
+        <button onclick="copySummaryToClipboard()" class="px-4 py-2 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition">
+          Copiar al portapapeles
+        </button>
+        <button onclick="downloadMarkdown()" class="px-4 py-2 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition">
+          Descargar .md
+        </button>
+        <button onclick="closeExportModal()" class="px-4 py-2 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirmación de Limpiar Tablero -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+      <h3 class="text-lg font-extrabold text-slate-900 mb-2">¿Limpiar el tablero?</h3>
+      <p class="text-sm text-slate-600 mb-5">Se restablecerán los datos iniciales del proyecto Interactuar Buró de Crédito y se borrarán las notas creadas en este navegador.</p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 text-sm font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700">Cancelar</button>
+        <button onclick="executeClearBoard()" class="px-4 py-2 text-sm font-bold rounded-xl bg-red-600 hover:bg-red-700 text-white">Sí, limpiar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de notificaciones -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <script>
+    const STORAGE_KEY = 'sprint_review_interactuar_buro_v1';
+    const MY_VOTES_KEY = 'sprint_review_interactuar_my_votes_v1';
+
+    let activeColorFilter = 'all';
+    let activeRoleFilter = 'all';
+
+    // Temporizador
+    let timerDuration = 180;
+    let timerRemaining = 180;
+    let timerInterval = null;
+
+    // Estado inicial pre-cargado para el proyecto Interactuar Buró de Crédito
+    function getDefaultState() {
+      return {
+        goalStatus: 'parcial',
+        icebreakers: [],
+        deliverables: [
+          {
+            id: 'deliv-1',
+            title: 'Arquitectura de referencia / diseño',
+            description: 'Definición de componentes, contratos de integración y flujo de datos para consulta al Buró de Crédito.',
+            notes: [
+              {
+                id: 'note-demo-1',
+                color: 'green',
+                text: 'La separación de responsabilidades entre el servicio de integración y la lógica de negocio quedó clara.',
+                author: 'Ejemplo',
+                role: 'Equipo Dev'
+              }
+            ]
+          },
+          {
+            id: 'deliv-2',
+            title: 'Integración y consulta al Buró de Crédito',
+            description: 'Consumo de servicios/API, manejo de respuestas, homologación de campos y gestión de errores.',
+            notes: []
+          },
+          {
+            id: 'deliv-3',
+            title: 'Pruebas unitarias / QA',
+            description: 'Escenarios de prueba positivos, negativos, timeouts y validación de integridad de los datos devueltos.',
+            notes: []
+          },
+          {
+            id: 'deliv-4',
+            title: 'Documentación técnica y despliegue/staging',
+            description: 'Guías de configuración, variables de entorno, colección de pruebas y disponibilidad en ambiente de staging.',
+            notes: []
+          }
+        ],
+        questions: {
+          client: [
+            {
+              id: 'qc-1',
+              text: '¿Esto resuelve realmente el problema o la necesidad que teníamos hoy?',
+              notes: []
+            },
+            {
+              id: 'qc-2',
+              text: 'Si esto saliera a producción mañana, ¿qué sería lo primero que un usuario real notaría?',
+              notes: []
+            },
+            {
+              id: 'qc-3',
+              text: '¿Ha cambiado alguna prioridad en el negocio o regulación que debamos considerar?',
+              notes: []
+            }
+          ],
+          dev: [
+            {
+              id: 'qd-1',
+              text: '¿Qué obstáculos técnicos o dependencias afectaron este sprint?',
+              notes: []
+            },
+            {
+              id: 'qd-2',
+              text: '¿Hay algo que debamos simplificar o automatizar para el próximo sprint?',
+              notes: []
+            },
+            {
+              id: 'qd-3',
+              text: '¿Qué aprendizajes técnicos nos dejó esta entrega?',
+              notes: []
+            }
+          ]
+        },
+        votingItems: [
+          { id: 'vote-1', text: 'Automatizar pruebas de integración contra el sandbox del Buró', votes: 0, source: 'Sugerencia inicial' }
+        ],
+        parkingLot: []
+      };
+    }
+
+    let state = loadState();
+    let myVotesUsed = parseInt(localStorage.getItem(MY_VOTES_KEY) || '0', 10);
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed.deliverables || !parsed.questions) return getDefaultState();
+        return parsed;
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+      const label = document.getElementById('lastSavedLabel');
+      if (label) label.textContent = `Guardado · ${timeStr}`;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    function uid(prefix = 'id') {
+      return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // ---------- TEMPORIZADOR ----------
+    function updateTimerUI() {
+      const mins = String(Math.floor(timerRemaining / 60)).padStart(2, '0');
+      const secs = String(timerRemaining % 60).padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${mins}:${secs}`;
+    }
+
+    function setTimer(seconds) {
+      pauseTimer();
+      timerDuration = seconds;
+      timerRemaining = seconds;
+      document.getElementById('timerBox').classList.remove('timer-finished');
+      updateTimerUI();
+    }
+
+    function toggleTimer() {
+      if (timerInterval) {
+        pauseTimer();
+      } else {
+        if (timerRemaining <= 0) timerRemaining = timerDuration;
+        document.getElementById('timerBox').classList.remove('timer-finished');
+        document.getElementById('timerToggleBtn').textContent = 'Pausar';
+        timerInterval = setInterval(() => {
+          timerRemaining -= 1;
+          updateTimerUI();
+          if (timerRemaining <= 0) {
+            pauseTimer();
+            document.getElementById('timerBox').classList.add('timer-finished');
+            playGentleBeep();
+            showToast('⏰ ¡Tiempo cumplido! Pasemos a compartir las ideas.');
+          }
+        }, 1000);
+      }
+    }
+
+    function pauseTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      document.getElementById('timerToggleBtn').textContent = 'Iniciar';
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      timerRemaining = timerDuration;
+      document.getElementById('timerBox').classList.remove('timer-finished');
+      updateTimerUI();
+    }
+
+    function playGentleBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.9);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.9);
+      } catch (e) {
+        // Silencioso si el navegador bloquea audio
+      }
+    }
+
+    // ---------- FILTROS ----------
+    function setColorFilter(color) {
+      activeColorFilter = color;
+      document.querySelectorAll('.filter-color-btn').forEach(btn => {
+        const isActive = btn.dataset.colorFilter === color;
+        btn.classList.toggle('ring-2', isActive);
+        btn.classList.toggle('ring-offset-1', isActive);
+        btn.classList.toggle('ring-slate-900', isActive);
+      });
+      renderAll();
+    }
+
+    function setRoleFilter(role) {
+      activeRoleFilter = role;
+      document.querySelectorAll('.filter-role-btn').forEach(btn => {
+        const isActive = btn.dataset.roleFilter === role;
+        if (isActive) {
+          btn.classList.add('bg-indigo-600', 'text-white');
+          btn.classList.remove('bg-white', 'text-slate-700');
+        } else {
+          btn.classList.remove('bg-indigo-600', 'text-white');
+          btn.classList.add('bg-white', 'text-slate-700');
+        }
+      });
+      renderAll();
+    }
+
+    function noteMatchesFilters(note) {
+      const colorOk = activeColorFilter === 'all' || (note.color || 'neutral') === activeColorFilter;
+      const roleOk = activeRoleFilter === 'all' || note.role === activeRoleFilter;
+      return colorOk && roleOk;
+    }
+
+    // ---------- ZONA 1 ----------
+    function setGoalStatus(status) {
+      state.goalStatus = status;
+      saveState();
+      renderGoalStatus();
+    }
+
+    function renderGoalStatus() {
+      const map = {
+        'cumplida': ['bg-green-600 text-white border-green-700 shadow-sm', 'bg-white text-slate-600 border-slate-200 hover:bg-green-50'],
+        'parcial': ['bg-yellow-500 text-white border-yellow-600 shadow-sm', 'bg-white text-slate-600 border-slate-200 hover:bg-yellow-50'],
+        'no-cumplida': ['bg-red-600 text-white border-red-700 shadow-sm', 'bg-white text-slate-600 border-slate-200 hover:bg-red-50']
+      };
+      ['cumplida', 'parcial', 'no-cumplida'].forEach(key => {
+        const btn = document.getElementById(`status-${key}`);
+        const isActive = state.goalStatus === key;
+        btn.className = `px-3 py-1.5 rounded-xl text-xs font-bold border transition ${isActive ? map[key][0] : map[key][1]}`;
+      });
+    }
+
+    function addIcebreaker(e) {
+      e.preventDefault();
+      const name = document.getElementById('iceName').value.trim();
+      const comment = document.getElementById('iceComment').value.trim();
+      const energy = document.getElementById('iceEnergy').value;
+      if (!name) return;
+      state.icebreakers.push({ id: uid('ice'), name, comment, energy });
+      e.target.reset();
+      document.getElementById('iceEnergy').value = '4';
+      saveState();
+      renderIcebreakers();
+    }
+
+    function deleteIcebreaker(id) {
+      state.icebreakers = state.icebreakers.filter(x => x.id !== id);
+      saveState();
+      renderIcebreakers();
+    }
+
+    function renderIcebreakers() {
+      const list = document.getElementById('icebreakerList');
+      document.getElementById('icebreakerCount').textContent = `${state.icebreakers.length} participante${state.icebreakers.length === 1 ? '' : 's'}`;
+      if (!state.icebreakers.length) {
+        list.innerHTML = `<p class="text-xs text-slate-400 italic">Aún no hay tarjetas. ¡Sé el primero en compartir cómo llegas hoy!</p>`;
+        return;
+      }
+      const badgeColor = (e) => {
+        if (e >= 4) return 'bg-emerald-100 text-emerald-800';
+        if (e == 3) return 'bg-amber-100 text-amber-800';
+        return 'bg-rose-100 text-rose-800';
+      };
+      list.innerHTML = state.icebreakers.map(item => `
+        <div class="postit bg-white border border-slate-200 rounded-xl px-3 py-2 flex items-center gap-2.5 shadow-xs">
+          <span class="px-2 py-0.5 rounded-lg text-xs font-extrabold ${badgeColor(item.energy)}">${item.energy}/5</span>
+          <div class="leading-tight">
+            <div class="text-xs font-bold text-slate-900">${escapeHtml(item.name)}</div>
+            ${item.comment ? `<div class="text-[11px] text-slate-500">${escapeHtml(item.comment)}</div>` : ''}
+          </div>
+          <button onclick="deleteIcebreaker('${item.id}')" class="text-slate-300 hover:text-red-500 text-sm font-bold ml-1" title="Eliminar">&times;</button>
+        </div>
+      `).join('');
+    }
+
+    // ---------- ZONA 2 ----------
+    function openDeliverableModal() {
+      document.getElementById('deliverableModal').classList.remove('hidden');
+      document.getElementById('newDelivTitle').focus();
+    }
+
+    function closeDeliverableModal() {
+      document.getElementById('deliverableModal').classList.add('hidden');
+    }
+
+    function createDeliverable(e) {
+      e.preventDefault();
+      const title = document.getElementById('newDelivTitle').value.trim();
+      const description = document.getElementById('newDelivDesc').value.trim();
+      if (!title) return;
+      state.deliverables.push({
+        id: uid('deliv'),
+        title,
+        description: description || 'Entregable agregado durante la sesión.',
+        notes: []
+      });
+      e.target.reset();
+      closeDeliverableModal();
+      saveState();
+      renderDeliverables();
+      showToast('Entregable agregado a la Zona 2.');
+    }
+
+    function deleteDeliverable(id) {
+      state.deliverables = state.deliverables.filter(d => d.id !== id);
+      saveState();
+      renderDeliverables();
+    }
+
+    function addDeliverableNote(e, delivId) {
+      e.preventDefault();
+      const form = e.target;
+      const text = form.noteText.value.trim();
+      if (!text) return;
+      const author = form.noteAuthor.value.trim() || 'Anónimo';
+      const role = form.noteRole.value;
+      const color = form.noteColor.value;
+      const target = state.deliverables.find(d => d.id === delivId);
+      if (!target) return;
+      target.notes.push({ id: uid('note'), text, author, role, color });
+      form.noteText.value = '';
+      saveState();
+      renderDeliverables();
+    }
+
+    function deleteDeliverableNote(delivId, noteId) {
+      const target = state.deliverables.find(d => d.id === delivId);
+      if (!target) return;
+      target.notes = target.notes.filter(n => n.id !== noteId);
+      saveState();
+      renderDeliverables();
+    }
+
+    function colorLabel(c) {
+      const map = { green: 'Valor', yellow: 'Duda/Ajuste', red: 'Riesgo/Bloqueo', blue: 'Nueva idea' };
+      return map[c] || 'Nota';
+    }
+
+    function renderDeliverables() {
+      const grid = document.getElementById('deliverablesGrid');
+      grid.innerHTML = state.deliverables.map(deliv => {
+        const filteredNotes = deliv.notes.filter(noteMatchesFilters);
+        const notesHtml = filteredNotes.length
+          ? filteredNotes.map(n => `
+              <div class="postit postit-${n.color} rounded-xl p-3 relative group">
+                <button onclick="deleteDeliverableNote('${deliv.id}', '${n.id}')" class="absolute top-2 right-2 text-slate-400 hover:text-red-600 font-bold text-sm opacity-70 group-hover:opacity-100" title="Eliminar post-it">&times;</button>
+                <p class="text-xs sm:text-sm text-slate-900 font-medium pr-5 leading-snug">${escapeHtml(n.text)}</p>
+                <div class="flex flex-wrap items-center justify-between gap-1 mt-2 text-[11px] text-slate-600">
+                  <span class="font-bold">${escapeHtml(n.author)} · ${escapeHtml(n.role)}</span>
+                  <span class="px-1.5 py-0.5 rounded bg-white/70 font-semibold">${colorLabel(n.color)}</span>
+                </div>
+              </div>
+            `).join('')
+          : `<p class="text-xs text-slate-400 italic py-2">Sin post-its visibles con el filtro actual.</p>`;
+
+        return `
+          <article class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-col">
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">${escapeHtml(deliv.title)}</h3>
+                <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(deliv.description)}</p>
+              </div>
+              <button onclick="deleteDeliverable('${deliv.id}')" class="text-slate-300 hover:text-red-500 text-xs font-semibold shrink-0" title="Eliminar tarjeta">Eliminar</button>
+            </div>
+
+            <div class="space-y-2.5 flex-1 mb-4">
+              ${notesHtml}
+            </div>
+
+            <form onsubmit="addDeliverableNote(event, '${deliv.id}')" class="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
+              <textarea name="noteText" rows="2" required placeholder="Escribe un post-it sobre este entregable..." class="w-full px-2.5 py-1.5 text-xs sm:text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <input name="noteAuthor" type="text" placeholder="Tu nombre" class="sm:col-span-3 px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <select name="noteRole" class="sm:col-span-3 px-2 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="Cliente / Stakeholder">Cliente</option>
+                  <option value="Equipo Dev">Equipo Dev</option>
+                </select>
+                <select name="noteColor" class="sm:col-span-4 px-2 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="green">🟢 Valor / Me gusta</option>
+                  <option value="yellow">🟡 Duda / Ajuste</option>
+                  <option value="red">🔴 Riesgo / Bloqueo</option>
+                  <option value="blue">🔵 Nueva idea</option>
+                </select>
+                <button type="submit" class="sm:col-span-2 px-3 py-1.5 text-xs font-bold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition">
+                  Pegar
+                </button>
+              </div>
+            </form>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // ---------- ZONA 3 ----------
+    function addQuestionNote(e, group, qId) {
+      e.preventDefault();
+      const form = e.target;
+      const text = form.noteText.value.trim();
+      if (!text) return;
+      const author = form.noteAuthor.value.trim() || 'Anónimo';
+      const role = group === 'client' ? 'Cliente / Stakeholder' : 'Equipo Dev';
+      const q = state.questions[group].find(item => item.id === qId);
+      if (!q) return;
+      q.notes.push({ id: uid('qn'), text, author, role, color: group === 'client' ? 'blue' : 'yellow' });
+      form.noteText.value = '';
+      saveState();
+      renderQuestions();
+    }
+
+    function deleteQuestionNote(group, qId, noteId) {
+      const q = state.questions[group].find(item => item.id === qId);
+      if (!q) return;
+      q.notes = q.notes.filter(n => n.id !== noteId);
+      saveState();
+      renderQuestions();
+    }
+
+    function renderQuestionGroup(group, containerId) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = state.questions[group].map((q, idx) => {
+        const filtered = q.notes.filter(noteMatchesFilters);
+        const notesHtml = filtered.map(n => `
+          <div class="postit postit-${n.color} rounded-xl p-2.5 relative group">
+            <button onclick="deleteQuestionNote('${group}', '${q.id}', '${n.id}')" class="absolute top-1.5 right-2 text-slate-400 hover:text-red-600 font-bold text-sm">&times;</button>
+            <p class="text-xs text-slate-900 font-medium pr-5">${escapeHtml(n.text)}</p>
+            <div class="text-[10px] text-slate-600 font-semibold mt-1">${escapeHtml(n.author)} · ${escapeHtml(n.role)}</div>
+          </div>
+        `).join('');
+
+        return `
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
+            <p class="text-sm font-bold text-slate-900 mb-3">${idx + 1}. ${escapeHtml(q.text)}</p>
+            <div class="space-y-2 mb-3">${notesHtml}</div>
+            <form onsubmit="addQuestionNote(event, '${group}', '${q.id}')" class="flex flex-col sm:flex-row gap-2">
+              <input name="noteText" type="text" required placeholder="Responder en post-it..." class="flex-1 px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <input name="noteAuthor" type="text" placeholder="Nombre" class="sm:w-28 px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button type="submit" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-900 hover:bg-slate-800 text-white transition shrink-0">Pegar</button>
+            </form>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderQuestions() {
+      renderQuestionGroup('client', 'questionsClient');
+      renderQuestionGroup('dev', 'questionsDev');
+    }
+
+    // ---------- ZONA 4: DOT VOTING ----------
+    function addVotingItem(e) {
+      e.preventDefault();
+      const input = document.getElementById('voteItemText');
+      const text = input.value.trim();
+      if (!text) return;
+      state.votingItems.push({ id: uid('vote'), text, votes: 0, source: 'Agregado en Zona 4' });
+      input.value = '';
+      saveState();
+      renderVoting();
+    }
+
+    function pullIdeasFromZone2() {
+      let added = 0;
+      const existingTexts = new Set(state.votingItems.map(v => v.text.toLowerCase()));
+      state.deliverables.forEach(deliv => {
+        deliv.notes.forEach(n => {
+          if ((n.color === 'blue' || n.color === 'yellow') && !existingTexts.has(n.text.toLowerCase())) {
+            state.votingItems.push({
+              id: uid('vote'),
+              text: n.text,
+              votes: 0,
+              source: `${deliv.title} (${colorLabel(n.color)})`
+            });
+            existingTexts.add(n.text.toLowerCase());
+            added++;
+          }
+        });
+      });
+      saveState();
+      renderVoting();
+      showToast(added > 0 ? `Se trajeron ${added} idea(s) de la Zona 2.` : 'No hay nuevas ideas Azules o Amarillas por traer.');
+    }
+
+    function voteItem(id) {
+      const item = state.votingItems.find(v => v.id === id);
+      if (!item) return;
+      item.votes += 1;
+      myVotesUsed += 1;
+      localStorage.setItem(MY_VOTES_KEY, String(myVotesUsed));
+      saveState();
+      renderVoting();
+      if (myVotesUsed > 3) {
+        showToast('Nota: Ya usaste más de 3 votos sugeridos en este dispositivo.');
+      }
+    }
+
+    function deleteVotingItem(id) {
+      state.votingItems = state.votingItems.filter(v => v.id !== id);
+      saveState();
+      renderVoting();
+    }
+
+    function resetVotes() {
+      state.votingItems.forEach(v => { v.votes = 0; });
+      myVotesUsed = 0;
+      localStorage.setItem(MY_VOTES_KEY, '0');
+      saveState();
+      renderVoting();
+      showToast('Votos reiniciados.');
+    }
+
+    function renderVoting() {
+      document.getElementById('myVotesUsed').textContent = myVotesUsed;
+      const list = document.getElementById('votingList');
+      const sorted = [...state.votingItems].sort((a, b) => b.votes - a.votes);
+      if (!sorted.length) {
+        list.innerHTML = `<p class="text-xs text-slate-400 italic">Agrega ideas o usa el botón "+ Traer post-its Azules/Amarillos".</p>`;
+        return;
+      }
+      list.innerHTML = sorted.map(item => `
+        <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-3 shadow-xs">
+          <div class="min-w-0">
+            <p class="text-sm font-semibold text-slate-900">${escapeHtml(item.text)}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5 truncate">${escapeHtml(item.source || '')}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-extrabold text-xs min-w-[44px] text-center">${item.votes} ${item.votes === 1 ? 'voto' : 'votos'}</span>
+            <button onclick="voteItem('${item.id}')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">+1 Voto</button>
+            <button onclick="deleteVotingItem('${item.id}')" class="text-slate-300 hover:text-red-500 font-bold text-base" title="Eliminar">&times;</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ---------- ZONA 4: PARKING LOT ----------
+    function addParkingItem(e) {
+      e.preventDefault();
+      const text = document.getElementById('parkingText').value.trim();
+      const owner = document.getElementById('parkingOwner').value.trim() || 'Por asignar';
+      if (!text) return;
+      state.parkingLot.push({ id: uid('park'), text, owner });
+      e.target.reset();
+      saveState();
+      renderParking();
+    }
+
+    function deleteParkingItem(id) {
+      state.parkingLot = state.parkingLot.filter(p => p.id !== id);
+      saveState();
+      renderParking();
+    }
+
+    function renderParking() {
+      const list = document.getElementById('parkingList');
+      if (!state.parkingLot.length) {
+        list.innerHTML = `<p class="text-xs text-slate-400 italic">No hay temas estacionados aún.</p>`;
+        return;
+      }
+      list.innerHTML = state.parkingLot.map(item => `
+        <div class="bg-white border border-amber-200 rounded-xl p-3 flex items-start justify-between gap-2 shadow-xs">
+          <div>
+            <p class="text-xs sm:text-sm font-medium text-slate-900">${escapeHtml(item.text)}</p>
+            <p class="text-[11px] text-amber-700 font-semibold mt-1">Responsable: ${escapeHtml(item.owner)}</p>
+          </div>
+          <button onclick="deleteParkingItem('${item.id}')" class="text-slate-300 hover:text-red-500 font-bold text-base" title="Eliminar">&times;</button>
+        </div>
+      `).join('');
+    }
+
+    // ---------- EXPORTACIÓN / IMPORTACIÓN ----------
+    function generateMarkdownSummary() {
+      const statusLabels = {
+        'cumplida': 'Cumplida',
+        'parcial': 'Parcialmente cumplida',
+        'no-cumplida': 'No cumplida'
+      };
+      let md = `# Resumen Sprint Review · Interactuar Buró de Crédito\n`;
+      md += `**Fecha de exportación:** ${new Date().toLocaleString('es-CO')}\n`;
+      md += `**Estado de la meta:** ${statusLabels[state.goalStatus] || state.goalStatus}\n\n`;
+      md += `## 1. Icebreaker (¿Cómo llegamos hoy?)\n`;
+      if (state.icebreakers.length) {
+        state.icebreakers.forEach(i => {
+          md += `- **${i.name}** (Energía: ${i.energy}/5)${i.comment ? `: ${i.comment}` : ''}\n`;
+        });
+      } else {
+        md += `- Sin registros.\n`;
+      }
+
+      md += `\n## 2. Inspección del Incremento\n`;
+      state.deliverables.forEach(d => {
+        md += `### ${d.title}\n`;
+        if (d.notes.length) {
+          d.notes.forEach(n => {
+            md += `- **[${colorLabel(n.color)}]** ${n.text} *(${n.author} - ${n.role})*\n`;
+          });
+        } else {
+          md += `- Sin comentarios.\n`;
+        }
+      });
+
+      md += `\n## 3. Preguntas clave de Scrum\n`;
+      md += `### Cliente / Stakeholders\n`;
+      state.questions.client.forEach(q => {
+        md += `**${q.text}**\n`;
+        if (q.notes.length) q.notes.forEach(n => { md += `- ${n.text} *(${n.author})*\n`; });
+        else md += `- Sin respuestas.\n`;
+      });
+      md += `\n### Equipo Dev / Producto\n`;
+      state.questions.dev.forEach(q => {
+        md += `**${q.text}**\n`;
+        if (q.notes.length) q.notes.forEach(n => { md += `- ${n.text} *(${n.author})*\n`; });
+        else md += `- Sin respuestas.\n`;
+      });
+
+      md += `\n## 4. Votación de ideas (Dot Voting)\n`;
+      [...state.votingItems].sort((a, b) => b.votes - a.votes).forEach(v => {
+        md += `- (${v.votes} votos) ${v.text}\n`;
+      });
+
+      md += `\n## 5. Parking Lot\n`;
+      if (state.parkingLot.length) {
+        state.parkingLot.forEach(p => { md += `- ${p.text} *(Resp: ${p.owner})*\n`; });
+      } else {
+        md += `- Sin temas estacionados.\n`;
+      }
+      return md;
+    }
+
+    function openExportModal() {
+      document.getElementById('exportMarkdownText').value = generateMarkdownSummary();
+      document.getElementById('exportModal').classList.remove('hidden');
+    }
+
+    function closeExportModal() {
+      document.getElementById('exportModal').classList.add('hidden');
+    }
+
+    function copySummaryToClipboard() {
+      const textarea = document.getElementById('exportMarkdownText');
+      textarea.select();
+      document.execCommand('copy');
+      showToast('Resumen copiado al portapapeles.');
+    }
+
+    function downloadMarkdown() {
+      const blob = new Blob([generateMarkdownSummary()], { type: 'text/markdown;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sprint-review-buro-credito-${new Date().toISOString().slice(0, 10)}.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Archivo .md descargado.');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sprint-review-buro-credito-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Respaldo JSON descargado.');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.deliverables && parsed.questions) {
+            state = parsed;
+            saveState();
+            renderAll();
+            showToast('Sesión importada correctamente.');
+          } else {
+            showToast('El archivo JSON no tiene el formato esperado.');
+          }
+        } catch (err) {
+          showToast('Error al leer el archivo JSON.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function confirmClearBoard() {
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+    }
+
+    function executeClearBoard() {
+      state = getDefaultState();
+      myVotesUsed = 0;
+      localStorage.setItem(MY_VOTES_KEY, '0');
+      saveState();
+      renderAll();
+      closeConfirmModal();
+      showToast('Tablero restablecido.');
+    }
+
+    function renderAll() {
+      renderGoalStatus();
+      renderIcebreakers();
+      renderDeliverables();
+      renderQuestions();
+      renderVoting();
+      renderParking();
+    }
+
+    // Inicialización
+    window.addEventListener('DOMContentLoaded', () => {
+      updateTimerUI();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
